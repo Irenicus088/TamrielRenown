@@ -1,0 +1,7 @@
+Third-Party Open-Source Libraries Used to Build TamrielRenown:
+- CommonLibSSE-NG (GPL-3.0 License)
+- Dear ImGui (MIT License)
+- nlohmann/json (MIT License)
+- spdlog / fmt (MIT License)
+
+TamrielRenown itself is licensed under GNU GPL v3.0 or later (see LICENSE.txt / COPYING.txt).

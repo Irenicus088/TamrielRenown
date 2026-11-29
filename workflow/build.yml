@@ -1,0 +1,97 @@
+name: build
+
+# Tamriel Renown (P3LAY, GPL-3.0) with every on-screen text moved to Translations\<lang>.json.
+# upstream/ = the author's Source folder exactly as it comes in his download (replace it on each update).
+# tools/tr_patch.py wraps the texts in TR()/TRF() and writes the full en.json.
+# By hand only (Actions > build > Run workflow). The DLL, en.json and the logs go to the "build" branch.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write   # pushes the results to the build branch
+
+jobs:
+  dll:
+    runs-on: windows-2022
+    env:
+      COMMONLIB_TAG: v16.12.0        # the author's CommonLibSSE-NG
+      IMGUI_TAG: v1.91.9b
+      VCPKG_COMMIT: 00c5775211f45cd08b37fce0484b4cb940e422ab   # CommonLibSSE-NG v16.12.0's vcpkg baseline
+      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/vcpkg-bincache
+      VCPKG_DEFAULT_TRIPLET: x64-windows-static-md
+    steps:
+      - name: Keep line endings as they are (the patch script looks for exact lines)
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v4
+
+      - name: vcpkg binary cache
+        uses: actions/cache@v4
+        with:
+          path: vcpkg-bincache
+          key: vcpkg-${{ env.VCPKG_COMMIT }}-${{ hashFiles('vcpkg.json') }}
+          restore-keys: vcpkg-${{ env.VCPKG_COMMIT }}-
+
+      - name: Get CommonLibSSE-NG, Dear ImGui and vcpkg
+        shell: pwsh
+        run: |
+          git clone -q --depth 1 --branch $env:COMMONLIB_TAG --recurse-submodules --shallow-submodules https://github.com/alandtse/CommonLibSSE-NG deps/CommonLibSSE-NG
+          git clone -q --depth 1 --branch $env:IMGUI_TAG https://github.com/ocornut/imgui deps/imgui
+          New-Item -ItemType Directory -Force -Path "$env:VCPKG_DEFAULT_BINARY_CACHE" | Out-Null
+          git clone -q https://github.com/microsoft/vcpkg "$env:VCPKG_ROOT"
+          git -C "$env:VCPKG_ROOT" checkout -q $env:VCPKG_COMMIT
+          & "$env:VCPKG_ROOT/bootstrap-vcpkg.bat" -disableMetrics
+
+      - name: Apply the translation patch
+        id: patch
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path out/logs | Out-Null
+          Copy-Item -Recurse upstream work
+          Copy-Item vcpkg.json work/
+          python tools/tr_patch.py work/src out/en.json 2>&1 | Tee-Object -FilePath out/logs/patch.txt
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          python tools/ci_cmake.py work/CMakeLists.txt 2>&1 | Tee-Object -FilePath out/logs/patch.txt -Append
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x64
+
+      - name: Configure
+        shell: pwsh
+        run: |
+          cmake -G Ninja -S work -B build `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_TOOLCHAIN_FILE="$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            -DVCPKG_TARGET_TRIPLET=x64-windows-static-md `
+            -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL `
+            -DCOMMONLIB_DIR="${{ github.workspace }}/deps/CommonLibSSE-NG" `
+            -DIMGUI_DIR="${{ github.workspace }}/deps/imgui" `
+            -DENABLE_SKYRIM_SE=ON -DENABLE_SKYRIM_AE=ON -DENABLE_SKYRIM_VR=ON 2>&1 | Tee-Object -FilePath out/logs/configure.txt
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+
+      - name: Build
+        id: build
+        shell: pwsh
+        run: |
+          cmake --build build --parallel 2>&1 | Tee-Object -FilePath out/logs/build.txt
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+          New-Item -ItemType Directory -Force -Path out/SKSE/Plugins | Out-Null
+          Copy-Item work/dist/Data/SKSE/Plugins/TamrielRenown.dll out/SKSE/Plugins/
+          "TamrielRenown.dll = $((Get-Item out/SKSE/Plugins/TamrielRenown.dll).Length) bytes" | Out-File out/logs/STATUS.txt
+
+      - name: Publish to the build branch
+        if: always()
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path out/logs | Out-Null
+          "run ${{ github.run_id }} sha ${{ github.sha }} patch ${{ steps.patch.outcome }} build ${{ steps.build.outcome }}" | Out-File out/BUILD.txt
+          Copy-Item -Recurse out $env:RUNNER_TEMP/build-out
+          cd $env:RUNNER_TEMP/build-out
+          git init -q -b build
+          git config user.name "ci"; git config user.email "ci@users.noreply.github.com"
+          git add -A; git commit -q -m "Tamriel Renown build ${{ github.run_id }}"
+          git push -q -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" build
