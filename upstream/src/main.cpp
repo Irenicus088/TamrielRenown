@@ -7,10 +7,54 @@
 #include "Localization.h"
 #include "OverlayRenderer.h"
 #include "RenownManager.h"
+#include "ResonanceHubBridge.h"
 #include "Serialization.h"
 
 namespace
 {
+    constexpr const char* kHubRegistrationJson =
+        R"({"pluginName":"TamrielRenown","displayName":"Tamriel Renown","subtitle":"Hold-by-Hold Fame & Infamy · 6 Archetypes · Dynamic Deeds · Heraldry Codex","category":"world","defaultHotkey":"F2","hasOverlayUI":true,"primaryAction":"open","primaryLabel":"Open Heraldry","accentHex":"#eb6b57"})";
+
+    void RegisterWithResonanceHub()
+    {
+        if (ResonanceHubBridge::RegisterMod(kHubRegistrationJson)) {
+            if (ResonanceHubBridge::QuerySingleKeyMuted()) {
+                TamrielRenown::OverlayRenderer::GetSingleton().SetNativeHotkeyEnabled(false);
+            }
+        }
+    }
+
+    void OnResonanceHubMessage(SKSE::MessagingInterface::Message* a_msg)
+    {
+        if (!a_msg) return;
+        if (a_msg->type == ResonanceHubBridge::kMsgDiscoverMods) {
+            RegisterWithResonanceHub();
+            return;
+        }
+        if (a_msg->type == ResonanceHubBridge::kMsgSetHotkeysMuted && a_msg->data && a_msg->dataLen >= 1) {
+            const bool enableNative = (*static_cast<const std::uint8_t*>(a_msg->data) == 0u);
+            TamrielRenown::OverlayRenderer::GetSingleton().SetNativeHotkeyEnabled(enableNative);
+            return;
+        }
+        if (a_msg->type == ResonanceHubBridge::kMsgExecuteAction && a_msg->data && a_msg->dataLen > 0) {
+            std::string act(static_cast<const char*>(a_msg->data));
+            if (auto* tasks = SKSE::GetTaskInterface()) {
+                tasks->AddTask([act = std::move(act)]() {
+                    if (act == "open") {
+                        TamrielRenown::OverlayRenderer::GetSingleton().SetOpen(true);
+                    } else if (act == "close") {
+                        TamrielRenown::OverlayRenderer::GetSingleton().SetOpen(false);
+                    } else if (act == "toggle") {
+                        TamrielRenown::OverlayRenderer::GetSingleton().ToggleOpen();
+                    } else if (act == "reload") {
+                        TamrielRenown::Config::GetSingleton().Load();
+                        TamrielRenown::Localization::GetSingleton().Load(TamrielRenown::Config::GetSingleton().language);
+                    }
+                });
+            }
+        }
+    }
+
     void InitializeLogging()
     {
         auto path = SKSE::log::log_directory();
@@ -30,13 +74,20 @@ namespace
         if (!a_msg) return;
 
         switch (a_msg->type) {
+        case SKSE::MessagingInterface::kPostLoad:
+            if (auto* mi = SKSE::GetMessagingInterface()) {
+                mi->RegisterListener("ResonanceHub", OnResonanceHubMessage);
+            }
+            break;
+
         case SKSE::MessagingInterface::kDataLoaded:
             TamrielRenown::Config::GetSingleton().Load();
             TamrielRenown::Localization::GetSingleton().Load(TamrielRenown::Config::GetSingleton().language);
             TamrielRenown::RenownManager::GetSingleton().InitializeForms();
             TamrielRenown::Events::Register();
             TamrielRenown::OverlayRenderer::GetSingleton().RegisterInputSink();
-            SKSE::log::info("TamrielRenown v1.0.0: Fully initialized (Zero-ESP, Zero-Script, Zero Game Hooks, SE/AE/1.7.104+ ready).");
+            RegisterWithResonanceHub();
+            SKSE::log::info("TamrielRenown v1.1.0: Fully initialized (ResonanceHub v2 Bridge + TRP/HDR RenderBridge, SE/AE/1.7.104+ ready).");
             break;
 
         case SKSE::MessagingInterface::kNewGame:
@@ -59,7 +110,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
     SKSE::Init(a_skse);
     InitializeLogging();
 
-    SKSE::log::info("TamrielRenown v1.0.0 loading...");
+    SKSE::log::info("TamrielRenown v1.1.0 loading...");
 
     TamrielRenown::Serialization::Register();
 

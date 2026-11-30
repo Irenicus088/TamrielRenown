@@ -4,6 +4,7 @@
 
 #include "OverlayRenderer.h"
 #include "Config.h"
+#include "RenderBridge.h"
 #include "RenownManager.h"
 #include "RenownUI.h"
 
@@ -117,7 +118,7 @@ namespace TamrielRenown
                             continue;
                         }
 
-                        if (btn->IsDown() && code == toggleScan && toggleScan != 0) {
+                        if (btn->IsDown() && code == toggleScan && toggleScan != 0 && renderer.IsNativeHotkeyEnabled()) {
                             if (isOpen) {
                                 renderer.SetOpen(false);
                             } else if (!IsBlockingSystemMenuOpen()) {
@@ -487,17 +488,13 @@ namespace TamrielRenown
         }
 
         if (self._imguiReady.load(std::memory_order_acquire) && self._device && self._context && a_this) {
-            ID3D11Texture2D* backBuf = nullptr;
-            if (SUCCEEDED(a_this->GetBuffer(0, __uuidof(ID3D11Texture2D), reinterpret_cast<void**>(&backBuf))) && backBuf) {
-                D3D11_TEXTURE2D_DESC bbDesc{};
-                backBuf->GetDesc(&bbDesc);
-
-                ID3D11RenderTargetView* tempRtv = nullptr;
-                const HRESULT rtvHr = self._device->CreateRenderTargetView(backBuf, nullptr, &tempRtv);
-                backBuf->Release();
-
-                if (SUCCEEDED(rtvHr) && tempRtv && bbDesc.Width > 0 && bbDesc.Height > 0) {
-                    self.FlushInputToImGui(static_cast<float>(bbDesc.Width), static_cast<float>(bbDesc.Height));
+            OverlayRenderBridge::Bridge::GetSingleton().RenderFrame(
+                self._device,
+                self._context,
+                a_this,
+                OverlayRenderBridge::TargetMode::kAuto,
+                [&](float a_dispW, float a_dispH) {
+                    self.FlushInputToImGui(a_dispW, a_dispH);
 
                     ImGui_ImplDX11_NewFrame();
                     ImGui::NewFrame();
@@ -505,22 +502,10 @@ namespace TamrielRenown
                     RenownUI::GetSingleton().RenderMainCodex();
 
                     ImGui::Render();
-
-                    ID3D11RenderTargetView* prevRtv = nullptr;
-                    ID3D11DepthStencilView* prevDsv = nullptr;
-                    self._context->OMGetRenderTargets(1, &prevRtv, &prevDsv);
-                    self._context->OMSetRenderTargets(1, &tempRtv, nullptr);
-
+                },
+                []() {
                     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
-
-                    self._context->OMSetRenderTargets(1, &prevRtv, prevDsv);
-                    if (prevRtv) prevRtv->Release();
-                    if (prevDsv) prevDsv->Release();
-                    tempRtv->Release();
-                } else if (tempRtv) {
-                    tempRtv->Release();
-                }
-            }
+                });
         }
 
         return orig(a_this, a_syncInterval, a_flags);

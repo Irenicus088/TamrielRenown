@@ -170,7 +170,7 @@ def data_extra(t):
 n_data = patch('RenownData.h', lambda l: 'return "' in l, data_extra)
 
 # ---- Config.cpp: nombres de teclas
-n_cfg = patch('Config.cpp', lambda l: re.search(r'case VK_\w+:\s*return "', l) is not None,
+n_cfg = patch('Config.cpp', lambda l: re.search(r'case VK_\w+:\s*return "|a_vk == 0u\) return "', l) is not None,
               lambda t: t.replace('#include "Config.h"\n', '#include "Config.h"\n#include "Localization.h"\n', 1))
 
 # ---- interfaz y avisos

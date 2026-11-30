@@ -7,6 +7,7 @@
 #include "Localization.h"
 #include "OverlayRenderer.h"
 #include "RenownManager.h"
+#include "ResonanceHubBridge.h"
 
 namespace TamrielRenown
 {
@@ -252,10 +253,25 @@ namespace TamrielRenown
             ImGui::TextColored(ImVec4(0.38f, 0.92f, 0.62f, 1.0f), " | [Tamriel Suite Linked]");
         }
 
-        const std::string closeLabel = std::format("{} [{}]", loc.Tr("ui.close", "Close"), Config::VirtualKeyToLabel(cfg.toggleKeyVK));
+        const auto& renderer = OverlayRenderer::GetSingleton();
+        const std::string keyTag = (renderer.IsNativeHotkeyEnabled() && cfg.toggleKeyVK != 0)
+            ? Config::VirtualKeyToLabel(cfg.toggleKeyVK)
+            : std::string("ESC");
+        const std::string closeLabel = std::format("{} [{}]", loc.Tr("ui.close", "Close"), keyTag);
         const float closeW = ImGui::CalcTextSize(closeLabel.c_str()).x + 28.0f;
-        ImGui::SameLine(ImGui::GetWindowContentRegionMax().x - closeW);
+        const bool hubLoaded = ResonanceHubBridge::IsHubLoaded();
+        const float hubW = hubLoaded ? 148.0f : 0.0f;
+        const float totalRightW = closeW + (hubLoaded ? (hubW + 8.0f) : 0.0f);
+        ImGui::SameLine(ImGui::GetWindowContentRegionMax().x - totalRightW);
         ImGui::SetCursorPosY(ImGui::GetCursorPosY() - 4.0f);
+        if (hubLoaded) {
+            ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.32f, 0.25f, 0.11f, 0.96f));
+            if (ImGui::Button("< Resonance Hub", ImVec2(hubW, 30.0f))) {
+                ResonanceHubBridge::ReturnToHub([]() { OverlayRenderer::GetSingleton().SetOpen(false); });
+            }
+            ImGui::PopStyleColor();
+            ImGui::SameLine();
+        }
         if (ImGui::Button(closeLabel.c_str(), ImVec2(closeW, 30.0f))) {
             OverlayRenderer::GetSingleton().SetOpen(false);
         }

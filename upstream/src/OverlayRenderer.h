@@ -16,6 +16,8 @@ namespace TamrielRenown
         void SetOpen(bool a_open);
         void ToggleOpen();
         [[nodiscard]] bool IsOpen() const noexcept { return _open.load(std::memory_order_acquire); }
+        void SetNativeHotkeyEnabled(bool a_enabled) noexcept { _nativeHotkeyEnabled.store(a_enabled, std::memory_order_release); }
+        [[nodiscard]] bool IsNativeHotkeyEnabled() const noexcept { return _nativeHotkeyEnabled.load(std::memory_order_acquire); }
 
         void FeedMouseDelta(float a_dx, float a_dy);
         void FeedMouseButton(int a_button, bool a_down);
@@ -43,6 +45,7 @@ namespace TamrielRenown
         std::atomic<bool> _presentHookInstalled{ false };
         std::atomic<bool> _imguiReady{ false };
         std::atomic<bool> _open{ false };
+        std::atomic<bool> _nativeHotkeyEnabled{ true };
 
         static inline std::atomic<PresentFn> _origPresent{ nullptr };
 

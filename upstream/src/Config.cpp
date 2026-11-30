@@ -86,7 +86,8 @@ namespace TamrielRenown
                 language = j["language"].get<std::string>();
             }
             if (j.contains("toggleKeyVK") && j["toggleKeyVK"].is_number_unsigned()) {
-                toggleKeyVK = std::clamp(j["toggleKeyVK"].get<std::uint32_t>(), 0x08u, 0xFEu);
+                const auto vk = j["toggleKeyVK"].get<std::uint32_t>();
+                toggleKeyVK = (vk == 0u) ? 0u : std::clamp(vk, 0x08u, 0xFEu);
             }
             readBool("pauseGameWhenOpen", pauseGameWhenOpen);
             readFloat("uiScale", uiScale, 0.80f, 1.40f);
@@ -156,6 +157,7 @@ namespace TamrielRenown
 
     std::string Config::VirtualKeyToLabel(std::uint32_t a_vk)
     {
+        if (a_vk == 0u) return "Unbound";
         if (a_vk >= VK_F1 && a_vk <= VK_F12) {
             return std::format("F{}", (a_vk - VK_F1) + 1);
         }
@@ -180,6 +182,7 @@ namespace TamrielRenown
 
     std::uint32_t Config::VirtualKeyToDXScanCode(std::uint32_t a_vk)
     {
+        if (a_vk == 0u) return 0u;
         if (a_vk >= VK_F1 && a_vk <= VK_F10) {
             return 0x3Bu + (a_vk - VK_F1);
         }
