@@ -7,6 +7,7 @@
 #include "RenderBridge.h"
 #include "RenownManager.h"
 #include "RenownUI.h"
+#include "SmfUiBridge.h"
 
 namespace TamrielRenown
 {
@@ -65,6 +66,7 @@ namespace TamrielRenown
                 auto& renderer = OverlayRenderer::GetSingleton();
                 auto& ui = RenownUI::GetSingleton();
                 const bool isOpen = renderer.IsOpen();
+                const bool smfPopupMode = SmfUi::IsPopupAvailable();
                 const std::uint32_t toggleScan = Config::VirtualKeyToDXScanCode(Config::GetSingleton().toggleKeyVK);
 
                 for (auto* ev = *a_events; ev; ev = ev->next) {
@@ -72,7 +74,7 @@ namespace TamrielRenown
                     const auto dev = ev->GetDevice();
 
                     if (evType == RE::INPUT_EVENT_TYPE::kMouseMove) {
-                        if (isOpen) {
+                        if (isOpen && !smfPopupMode) {
                             if (auto* mm = ev->AsMouseMoveEvent()) {
                                 if (mm->mouseInputX != 0 || mm->mouseInputY != 0) {
                                     renderer.FeedMouseDelta(
@@ -90,7 +92,7 @@ namespace TamrielRenown
 
                     const std::uint32_t code = btn->GetIDCode();
 
-                    if (dev == RE::INPUT_DEVICE::kMouse && isOpen) {
+                    if (dev == RE::INPUT_DEVICE::kMouse && isOpen && !smfPopupMode) {
                         using MKey = RE::BSWin32MouseDevice::Key;
                         if (code == MKey::kLeftButton) {
                             renderer.FeedMouseButton(0, btn->IsPressed());
@@ -132,7 +134,7 @@ namespace TamrielRenown
                             continue;
                         }
 
-                        if (isOpen) {
+                        if (isOpen && !smfPopupMode) {
                             if (const auto navKey = ScanCodeToNavKey(code); navKey != ImGuiKey_None) {
                                 if (btn->IsDown()) {
                                     renderer.FeedNavKey(navKey, true);
@@ -300,8 +302,64 @@ namespace TamrielRenown
         }
     }
 
+    void OverlayRenderer::RegisterSMF()
+    {
+        const bool ok = SmfUi::Register(
+            "Tamriel Suite/Tamriel Renown",
+            []() {
+                static auto s_last = std::chrono::steady_clock::now() - std::chrono::seconds(10);
+                const auto now = std::chrono::steady_clock::now();
+                if (std::chrono::duration_cast<std::chrono::milliseconds>(now - s_last).count() > 2500) {
+                    if (auto* tasks = SKSE::GetTaskInterface()) {
+                        tasks->AddTask([]() {
+                            auto& mgr = RenownManager::GetSingleton();
+                            mgr.PollBountiesAndQuests(false);
+                            mgr.RebuildUISnapshot();
+                        });
+                    }
+                }
+                s_last = now;
+                RenownUI::GetSingleton().RenderForSMF();
+            },
+            []() {
+                RenownUI::GetSingleton().RenderMainCodex();
+            });
+        if (ok) {
+            SKSE::log::info("TamrielRenown: Connected to SKSE Menu Framework v{:.2f} (Control Panel + Native Popup={} — PureDark DLSS/FrameGen/HDR/VR safe).",
+                SmfUi::GetVersion(), SmfUi::IsPopupAvailable());
+        }
+    }
+
+    bool OverlayRenderer::IsOpen() const noexcept
+    {
+        if (SmfUi::IsPopupAvailable()) return SmfUi::IsPopupOpen();
+        return _open.load(std::memory_order_acquire);
+    }
+
     void OverlayRenderer::SetOpen(bool a_open)
     {
+        if (SmfUi::IsPopupAvailable()) {
+            const bool prev = SmfUi::IsPopupOpen();
+            if (prev == a_open) return;
+            SmfUi::SetPopupOpen(a_open);
+            _open.store(a_open, std::memory_order_release);
+            if (a_open) {
+                if (auto* tasks = SKSE::GetTaskInterface()) {
+                    tasks->AddTask([]() {
+                        auto& mgr = RenownManager::GetSingleton();
+                        mgr.PollBountiesAndQuests(false);
+                        mgr.RebuildUISnapshot();
+                    });
+                }
+            } else {
+                RenownUI::GetSingleton().CancelKeybindCapture();
+                if (auto* tasks = SKSE::GetTaskInterface()) {
+                    tasks->AddTask([]() { RenownManager::GetSingleton().RefreshPassiveAurasIfSafe(); });
+                }
+            }
+            return;
+        }
+
         if (a_open && !EnsurePresentHookInstalled()) {
             return;
         }
@@ -337,7 +395,7 @@ namespace TamrielRenown
 
     void OverlayRenderer::ToggleOpen()
     {
-        SetOpen(!_open.load(std::memory_order_acquire));
+        SetOpen(!IsOpen());
     }
 
     void OverlayRenderer::FeedMouseDelta(float a_dx, float a_dy)

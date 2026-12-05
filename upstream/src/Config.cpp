@@ -90,7 +90,8 @@ namespace TamrielRenown
                 toggleKeyVK = (vk == 0u) ? 0u : std::clamp(vk, 0x08u, 0xFEu);
             }
             readBool("pauseGameWhenOpen", pauseGameWhenOpen);
-            readFloat("uiScale", uiScale, 0.80f, 1.40f);
+            readFloat("uiScale", uiScale, 0.80f, 1.80f);
+            readFloat("fontScale", fontScale, 0.80f, 2.20f);
             readBool("enableNotifications", enableNotifications);
 
             readFloat("fameGainMultiplier", fameGainMultiplier, 0.25f, 3.00f);
@@ -125,6 +126,7 @@ namespace TamrielRenown
                 { "toggleKeyVK", toggleKeyVK },
                 { "pauseGameWhenOpen", pauseGameWhenOpen },
                 { "uiScale", uiScale },
+                { "fontScale", fontScale },
                 { "enableNotifications", enableNotifications },
                 { "fameGainMultiplier", fameGainMultiplier },
                 { "infamyGainMultiplier", infamyGainMultiplier },

@@ -85,9 +85,10 @@ namespace
             TamrielRenown::Localization::GetSingleton().Load(TamrielRenown::Config::GetSingleton().language);
             TamrielRenown::RenownManager::GetSingleton().InitializeForms();
             TamrielRenown::Events::Register();
+            TamrielRenown::OverlayRenderer::GetSingleton().RegisterSMF();
             TamrielRenown::OverlayRenderer::GetSingleton().RegisterInputSink();
             RegisterWithResonanceHub();
-            SKSE::log::info("TamrielRenown v1.1.0: Fully initialized (ResonanceHub v2 Bridge + TRP/HDR RenderBridge, SE/AE/1.7.104+ ready).");
+            SKSE::log::info("TamrielRenown v1.2.0: Fully initialized (Native SMF Panel/Popup + Crisp 2x Font + ResonanceHub v2 Bridge + TRP/HDR RenderBridge, SE/AE/1.7.104+ ready).");
             break;
 
         case SKSE::MessagingInterface::kNewGame:
@@ -110,7 +111,7 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse)
     SKSE::Init(a_skse);
     InitializeLogging();
 
-    SKSE::log::info("TamrielRenown v1.1.0 loading...");
+    SKSE::log::info("TamrielRenown v1.2.0 loading...");
 
     TamrielRenown::Serialization::Register();
 

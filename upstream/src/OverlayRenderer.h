@@ -12,10 +12,11 @@ namespace TamrielRenown
         static OverlayRenderer& GetSingleton() noexcept;
 
         void RegisterInputSink();
+        void RegisterSMF();
 
         void SetOpen(bool a_open);
         void ToggleOpen();
-        [[nodiscard]] bool IsOpen() const noexcept { return _open.load(std::memory_order_acquire); }
+        [[nodiscard]] bool IsOpen() const noexcept;
         void SetNativeHotkeyEnabled(bool a_enabled) noexcept { _nativeHotkeyEnabled.store(a_enabled, std::memory_order_release); }
         [[nodiscard]] bool IsNativeHotkeyEnabled() const noexcept { return _nativeHotkeyEnabled.load(std::memory_order_acquire); }
 

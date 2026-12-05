@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.24)
 
 project(
     TamrielRenown
-    VERSION 1.1.0
+    VERSION 1.2.0
     LANGUAGES CXX
 )
 
@@ -56,6 +56,7 @@ set(SOURCES
     src/RenownUI.cpp
     src/RenderBridge.h
     src/ResonanceHubBridge.h
+    src/SmfUiBridge.h
     src/OverlayRenderer.h
     src/OverlayRenderer.cpp
     src/main.cpp

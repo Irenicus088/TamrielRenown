@@ -20,6 +20,7 @@ namespace TamrielRenown
         std::uint32_t toggleKeyVK              = VK_F2;  // Default F2 (F2=Renown, F3=Estates, F4=Exchange)
         bool          pauseGameWhenOpen        = true;
         float         uiScale                  = 1.00f;
+        float         fontScale                = 1.00f;
         bool          enableNotifications      = true;
 
         // Reputation pacing & reactivity

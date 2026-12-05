@@ -15,6 +15,7 @@ namespace TamrielRenown
 
         void InitThemeAndFonts();
         void RenderMainCodex();
+        void RenderForSMF();
 
         void StartKeybindCapture() noexcept { _capturingKeybind.store(true, std::memory_order_release); }
         void CancelKeybindCapture() noexcept { _capturingKeybind.store(false, std::memory_order_release); }
@@ -26,6 +27,7 @@ namespace TamrielRenown
     private:
         RenownUI() = default;
 
+        void RenderTabsBody(const UISnapshot& a_snap);
         void RenderOverviewBanner(const UISnapshot& a_snap);
         void RenderHoldsStandingTab(const UISnapshot& a_snap);
         void RenderTitlesAndFactionsTab(const UISnapshot& a_snap);

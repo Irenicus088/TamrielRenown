@@ -11,7 +11,7 @@ errors, keys = [], {}
 
 LIT = re.compile(r'(?<![A-Za-z0-9_])"((?:[^"\\\n]|\\.)*)"')
 SKIP_LINE = re.compile(r'log::|spdlog|#include|LookupForm|LookupByID<|GetModuleHandle|starts_with|/Fonts/|'
-                       r'filesystem::path|ImGui::Begin\(|BeginChild\(|BeginTable\(|BeginTabBar\(|loc\.Tr\(|'
+                       r'filesystem::path|DrawQuickFontButtons\(|(?:ImGui|UI)::Begin\(|BeginChild\(|BeginTable\(|BeginTabBar\(|loc\.Tr\(|'
                        r'^\s*\{ TitleId::|^\s*"[^"]*",\s*-?[\d.]+f,')
 SKIP_LIT = re.compile(r'^(##|VK )')
 
@@ -172,6 +172,23 @@ n_data = patch('RenownData.h', lambda l: 'return "' in l, data_extra)
 # ---- Config.cpp: nombres de teclas
 n_cfg = patch('Config.cpp', lambda l: re.search(r'case VK_\w+:\s*return "|a_vk == 0u\) return "', l) is not None,
               lambda t: t.replace('#include "Config.h"\n', '#include "Config.h"\n#include "Localization.h"\n', 1))
+
+# ---- SmfUiBridge.h (1.2.0+): rotulo "Font:" de los botones 1x/1.5x/2x
+smf_h = os.path.join(SRC, 'SmfUiBridge.h')
+if os.path.exists(smf_h):
+    smf = open(smf_h, encoding='utf-8').read()
+    o = 'TextDisabled("Font:");'
+    if o in smf:
+        smf = smf.replace(o, 'TextDisabled("%s", TamrielRenown::TR("Font:"));', 1)
+        smf = smf.replace('#include <functional>\n', '#include <functional>\n\n#include "Localization.h"\n', 1)
+        if '#include "Localization.h"' not in smf:
+            smf = smf.replace('#include <functional>\r\n', '#include <functional>\r\n\r\n#include "Localization.h"\r\n', 1)
+        if '#include "Localization.h"' not in smf:
+            errors.append('SmfUiBridge.h: no pude agregar el include')
+        open(smf_h, 'w', encoding='utf-8', newline='').write(smf)
+        add_key('Font:')
+    else:
+        errors.append('SmfUiBridge.h: no encontre TextDisabled("Font:")')
 
 # ---- interfaz y avisos
 ui_orig = open(os.path.join(SRC, 'RenownUI.cpp'), encoding='utf-8').read().replace('\r\n', '\n')
