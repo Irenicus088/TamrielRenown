@@ -1,0 +1,2 @@
+aplicado: datos 55, teclas 12, interfaz 103, avisos 50, titulos/misiones 25, claves 288
+CMakeLists ok

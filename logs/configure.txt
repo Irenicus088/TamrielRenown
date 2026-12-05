@@ -1,0 +1,159 @@
+-- Running vcpkg install
+Fetching registry information from https://github.com/microsoft/vcpkg (HEAD)...
+Detecting compiler hash for triplet x64-windows...
+Compiler found: C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe
+Detecting compiler hash for triplet x64-windows-static-md...
+Compiler found: C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe
+The following packages will be built and installed:
+    directxmath:x64-windows-static-md@2026-06-12 -- git+https://github.com/microsoft/vcpkg@46a960c8f364162407b24f188a2aeea4608f4cf7
+    directxtk:x64-windows-static-md@2026-05-07#1 -- git+https://github.com/microsoft/vcpkg@2bd837ddca7efd128c2db51fe75993737c92451c
+    fmt:x64-windows-static-md@12.2.0#1 -- git+https://github.com/microsoft/vcpkg@7ca0b8c0026883daf28a0db75f6b4964bae2979a
+    nlohmann-json:x64-windows-static-md@3.12.0#2 -- git+https://github.com/microsoft/vcpkg@ac3b8821cf486e45dd543bef2a4ba1d1ba230258
+    rapidcsv:x64-windows-static-md@8.99 -- git+https://github.com/microsoft/vcpkg@16013fe8f02522b49064d1170099b921e1d476ac
+    simpleini:x64-windows-static-md@4.26 -- git+https://github.com/microsoft/vcpkg@11e04f01aa0c87a74f9581cc81358e373dcbd317
+    spdlog[core,fmt,tz-offset]:x64-windows-static-md@1.17.0#1 -- git+https://github.com/microsoft/vcpkg@c42bb1e74ab55b299d7fe52e68d0ab7b5dee165c
+    toml11:x64-windows-static-md@4.4.0 -- git+https://github.com/microsoft/vcpkg@c4b423ef3f1700c7b9edf35e53cbfacb372108c9
+  * vcpkg-cmake:x64-windows@2025-08-07 -- git+https://github.com/microsoft/vcpkg@16b9390dfeaca6df7288ba3f827e40e48e5fc942
+  * vcpkg-cmake-config:x64-windows@2026-07-21 -- git+https://github.com/microsoft/vcpkg@51befcb03097f8d19c1c59f9ec3625e69d85322a
+    xbyak:x64-windows-static-md@7.28 -- git+https://github.com/microsoft/vcpkg@fe843e85888a7fa80dddd77627ee4f0572fbd9b4
+Additional packages (*) will be modified to complete this operation.
+Restored 11 package(s) from D:\a\TamrielRenown\TamrielRenown\vcpkg-bincache in 508 ms. Use --debug to see more details.
+Installing 1/11 vcpkg-cmake-config:x64-windows@2026-07-21...
+Elapsed time to handle vcpkg-cmake-config:x64-windows: 2.05 ms
+vcpkg-cmake-config:x64-windows package ABI: ee840492398677830dfbcd209ed7b0f188000f88182e6ad2f86be6b976fb1177
+Installing 2/11 vcpkg-cmake:x64-windows@2025-08-07...
+Elapsed time to handle vcpkg-cmake:x64-windows: 2.48 ms
+vcpkg-cmake:x64-windows package ABI: 055276202f146a892429baca02b7eb6b06c30e4074271b43a99943e517f7d51b
+Installing 3/11 directxmath:x64-windows-static-md@2026-06-12...
+Elapsed time to handle directxmath:x64-windows-static-md: 4.71 ms
+directxmath:x64-windows-static-md package ABI: bef7198bac286f140a2f40294670e35df5842c315432769eaea00740bb583bc3
+Installing 4/11 directxtk:x64-windows-static-md@2026-05-07#1...
+Elapsed time to handle directxtk:x64-windows-static-md: 5.8 ms
+directxtk:x64-windows-static-md package ABI: e716cdb09d4a41bd87dbaeeb23fbf99d7c5f479a5e0c842eda2a9b62ec4fb56f
+Installing 5/11 fmt:x64-windows-static-md@12.2.0#1...
+Elapsed time to handle fmt:x64-windows-static-md: 5.43 ms
+fmt:x64-windows-static-md package ABI: 685c1cab6fc6cfe24afc8d0b110fecfb2f0d706e06a9fd9f236e6c3e303d0461
+Installing 6/11 nlohmann-json:x64-windows-static-md@3.12.0#2...
+Elapsed time to handle nlohmann-json:x64-windows-static-md: 8.83 ms
+nlohmann-json:x64-windows-static-md package ABI: 2c95192e60524195ee2feee1a517e91488a582fb8796d166552d37c8ecb34bbc
+Installing 7/11 rapidcsv:x64-windows-static-md@8.99...
+Elapsed time to handle rapidcsv:x64-windows-static-md: 2.33 ms
+rapidcsv:x64-windows-static-md package ABI: 35cce57b59b72458e3c40536c6e6da0947c78435f9c5c70fb82fe1ea276e2125
+Installing 8/11 simpleini:x64-windows-static-md@4.26...
+Elapsed time to handle simpleini:x64-windows-static-md: 2.84 ms
+simpleini:x64-windows-static-md package ABI: 73677eac928068f1a26b4d985e51135460658dade659a89905731f1ea1a1b8e4
+Installing 9/11 spdlog[core,fmt,tz-offset]:x64-windows-static-md@1.17.0#1...
+Elapsed time to handle spdlog:x64-windows-static-md: 14.5 ms
+spdlog:x64-windows-static-md package ABI: 7c0ef1eb639fd7adf922e0adb1df73aee7baa6fc980cb61e004d44c29f593824
+Installing 10/11 toml11:x64-windows-static-md@4.4.0...
+Elapsed time to handle toml11:x64-windows-static-md: 9.45 ms
+toml11:x64-windows-static-md package ABI: 5956b946ff7fac7b542a45fbc15484fcfb18bed9ee78f2a51e745c0b8cc11826
+Installing 11/11 xbyak:x64-windows-static-md@7.28...
+Elapsed time to handle xbyak:x64-windows-static-md: 3.22 ms
+xbyak:x64-windows-static-md package ABI: 02d2ffb97acc49b2fd79d1cbe9f26ba6a91b63e7f9cec226f9169d3f86162601
+Installed contents are licensed to you by owners. Microsoft is not responsible for, nor does it grant any licenses to, third-party packages.
+Packages installed in this vcpkg installation declare the following licenses:
+BSD-3-Clause
+MIT
+The DirectXMath package provides CMake targets:
+
+    find_package(directxmath CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE Microsoft::DirectXMath)
+
+The DirectX Tool Kit for DX11 package provides CMake targets:
+
+    find_package(directxtk CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE Microsoft::DirectXTK)
+
+The package fmt provides CMake targets:
+
+    find_package(fmt CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE fmt::fmt)
+
+    # Or use the header-only version
+    find_package(fmt CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE fmt::fmt-header-only)
+
+The package nlohmann-json provides CMake targets:
+
+    find_package(nlohmann_json CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE nlohmann_json::nlohmann_json)
+
+The package nlohmann-json can be configured to not provide implicit conversions via a custom triplet file:
+
+    set(nlohmann-json_IMPLICIT_CONVERSIONS OFF)
+
+For more information, see the docs here:
+    
+    https://json.nlohmann.me/api/macros/json_use_implicit_conversions/
+
+rapidcsv provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(rapidcsv CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE rapidcsv::rapidcsv)
+
+simpleini provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(SimpleIni CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE SimpleIni::SimpleIni)
+
+The package spdlog provides CMake targets:
+
+    find_package(spdlog CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE spdlog::spdlog)
+
+    # Or use the header-only version
+    find_package(spdlog CONFIG REQUIRED)
+    target_link_libraries(main PRIVATE spdlog::spdlog_header_only)
+
+toml11 provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(toml11 CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE toml11::toml11)
+
+xbyak provides CMake targets:
+
+  # this is heuristically generated, and may not be correct
+  find_package(xbyak CONFIG REQUIRED)
+  target_link_libraries(main PRIVATE xbyak::xbyak)
+
+All requested installations completed successfully in: 64.8 ms
+-- Running vcpkg install - done
+-- The CXX compiler identification is MSVC 19.44.35230.0
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found nlohmann_json: D:/a/TamrielRenown/TamrielRenown/build/vcpkg_installed/x64-windows-static-md/share/nlohmann_json/nlohmann_jsonConfig.cmake (found version "3.12.0")
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Failed
+-- Looking for pthread_create in pthreads
+-- Looking for pthread_create in pthreads - not found
+-- Looking for pthread_create in pthread
+-- Looking for pthread_create in pthread - not found
+-- Found Threads: TRUE
+Options:
+	Enable Xbyak: OFF
+	Enable Patch Safety Checks: ON
+	Enable Skyrim SE: ON
+	Enable Skyrim AE: ON
+	Enable Skyrim VR: ON
+	Build Tests: OFF
+-- CommonLibSSE prebuilt bundle was built with a different msvc toolset (19.52.37029.0) than this one (19.44.35230.0) - building from source instead of risking an unresolved-STL-symbol link.
+-- The C compiler identification is MSVC 19.44.35230.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: C:/Program Files/Microsoft Visual Studio/2022/Enterprise/VC/Tools/MSVC/14.44.35207/bin/Hostx64/x64/cl.exe - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+Parsing commonlibsse_plugin_version 1.2.0
+Setting major version to 1
+Setting minor version to 2
+Parsing ADD_COMMONLIBSSE_PLUGIN_MINIMUM_SKSE_VERSION 0
+-- Configuring done (45.4s)
+-- Generating done (0.3s)
+-- Build files have been written to: D:/a/TamrielRenown/TamrielRenown/build
